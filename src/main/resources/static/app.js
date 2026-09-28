@@ -58,7 +58,6 @@ async function fetchWithAuth(url, options = {}) {
         'Authorization': `Bearer ${token}`,
         'ngrok-skip-browser-warning': 'true'
     };
-
     const response = await fetch(url, { ...options, headers });
 
     if (response.status === 401) {
@@ -70,6 +69,13 @@ async function fetchWithAuth(url, options = {}) {
         }
         throw new Error("Unauthorized");
     }
+
+    const newToken = response.headers.get('New-Token');
+    if (newToken) {
+        localStorage.setItem('jwt_token', newToken);
+        console.log("세션이 자동으로 연장되었습니다.");
+    }
+
     return response;
 }
 

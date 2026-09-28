@@ -14,6 +14,7 @@ public class WebConfig implements WebFluxConfigurer {
                 .allowedOriginPatterns("*")
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                 .allowedHeaders("*")
+                .exposedHeaders("New-Token")
                 .allowCredentials(true); // 쿠키나 인증 헤더 허용
     }
 }

@@ -18,7 +18,7 @@ public class NotionTokenUtils {
     @Value("${jwt.secret}")
     private String secret;
 
-    @Value("${jwt.expiration:259200000}") // 기본값 72시간
+    @Value("${jwt.expiration:2592000000}") // 기본값 72시간
     private long expiration;
 
     private SecretKey key;
@@ -80,5 +80,14 @@ public class NotionTokenUtils {
                 .parseClaimsJws(token)
                 .getBody()
                 .getSubject();
+    }
+
+    public Date getExpirationDateFromToken(String token) {
+        return Jwts.parserBuilder()
+                .setSigningKey(key)
+                .build()
+                .parseClaimsJws(token)
+                .getBody()
+                .getExpiration();
     }
 }

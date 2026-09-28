@@ -67,6 +67,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         request.setAttribute("userId", userId);
         request.setAttribute("userPageId", userPageId);
 
+        // 💡 5. 자동 리프레시 로직 (Sliding Session)
+        java.util.Date expirationDate = tokenUtils.getExpirationDateFromToken(token);
+        long timeRemaining = expirationDate.getTime() - System.currentTimeMillis();
+        long refreshThreshold = 1000L * 60 * 60 * 24 * 20; // 20일
+
+        // 만료가 20일 이내로 남았으면, 새 토큰을 발급해서 응답 헤더에 몰래 끼워 넣음
+        if (timeRemaining < refreshThreshold) {
+            String newToken = tokenUtils.generateToken(userId, userPageId);
+            response.setHeader("New-Token", newToken);
+        }
+
         // 💡 5. 다음 필터 또는 컨트롤러로 이동
         filterChain.doFilter(request, response);
     }
